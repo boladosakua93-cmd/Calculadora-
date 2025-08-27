@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Calculadora Pita</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0a0f1f;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    h1 { color: #00ffcc; }
+    .calc, .converter, .moeda {
+      background: #1a1f3c;
+      padding: 20px;
+      margin: 15px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px #00ffcc55;
+      width: 300px;
+    }
+    input, select, button {
+      margin: 5px 0;
+      padding: 8px;
+      width: 100%;
+      border: none;
+      border-radius: 6px;
+    }
+    button {
+      background: #00ffcc;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #00cca3; }
+  </style>
+</head>
+<body>
+  <h1>🧮 Super Calculadora Pita</h1>
+
+  <!-- Calculadora básica -->
+  <div class="calc">
+    <h2>Básica</h2>
+    <input type="text" id="expressao" placeholder="Ex: (20+5)*3/2">
+    <button onclick="calcular()">Calcular</button>
+    <p id="resultado"></p>
+  </div>
+
+  <!-- Conversor de metros -->
+  <div class="converter">
+    <h2>Conversor de Medidas</h2>
+    <input type="number" id="metros" placeholder="Metros">
+    <button onclick="converterMetros()">Converter</button>
+    <p id="resultadoMedidas"></p>
+  </div>
+
+  <!-- Conversor de moedas -->
+  <div class="moeda">
+    <h2>Conversor de Moedas</h2>
+    <input type="number" id="valorMoeda" placeholder="Valor">
+    <select id="de">
+      <option value="USD">USD - Dólar</option>
+      <option value="BRL">BRL - Real</option>
+      <option value="EUR">EUR - Euro</option>
+    </select>
+    <select id="para">
+      <option value="BRL">BRL - Real</option>
+      <option value="USD">USD - Dólar</option>
+      <option value="EUR">EUR - Euro</option>
+    </select>
+    <button onclick="converterMoeda()">Converter</button>
+    <p id="resultadoMoeda"></p>
+  </div>
+
+  <script>
+    // Calculadora matemática
+    function calcular() {
+      try {
+        const expr = document.getElementById("expressao").value;
+        const result = eval(expr); // cuidado: eval só para exemplo
+        document.getElementById("resultado").innerText = "= " + result;
+      } catch (e) {
+        document.getElementById("resultado").innerText = "Erro na expressão!";
+      }
+    }
+
+    // Conversão de medidas
+    function converterMetros() {
+      const m = parseFloat(document.getElementById("metros").value);
+      if (isNaN(m)) return;
+      const km = m / 1000;
+      const cm = m * 100;
+      const mm = m * 1000;
+      document.getElementById("resultadoMedidas").innerText =
+        `${m} m = ${km} km | ${cm} cm | ${mm} mm`;
+    }
+
+    // Conversor de moedas (API gratuita)
+    async function converterMoeda() {
+      const valor = parseFloat(document.getElementById("valorMoeda").value);
+      const de = document.getElementById("de").value;
+      const para = document.getElementById("para").value;
+
+      if (isNaN(valor)) return;
+
+      try {
+        const res = await fetch(`https://api.exchangerate.host/convert?from=${de}&to=${para}&amount=${valor}`);
+        const data = await res.json();
+        document.getElementById("resultadoMoeda").innerText =
+          `${valor} ${de} = ${data.result.toFixed(2)} ${para}`;
+      } catch (e) {
+        document.getElementById("resultadoMoeda").innerText = "Erro ao buscar taxas!";
+      }
+    }
+  </script>
+</body>
+</html>
